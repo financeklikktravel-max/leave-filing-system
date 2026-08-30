@@ -123,11 +123,11 @@ https://docs.google.com/spreadsheets/d/13boJkfbEZi9qm_5a4r10IC6EeLNdH82eDQdGlg-M
 - "Remaining Credits" only sums **Leave With Pay + Sick Leave** — Leave W/O
   Pay (or any other unlimited type) is excluded from that total, and shared
   columns (like Emergency Leave's) are only counted once.
-- **Emergency Leave** has no dedicated checkbox on the printed Leave Form,
-  so it's listed under "Others, please specify" instead — same as Leave W/O
-  Pay. This mapping lives in `OTHERS_LABEL` near the top of `script.js` and
-  `approve.js`; add an entry there for any future leave type that also lacks
-  a dedicated checkbox.
+- **Emergency Leave has its own checkbox** in the "Nature of Leave" section
+  of the printed Leave Form. Leave types with no dedicated checkbox (like
+  Leave W/O Pay) fall back to "Others, please specify" instead — that
+  mapping lives in `OTHERS_LABEL` near the top of `script.js` and
+  `approve.js`.
 - Re-deploy the Apps Script Web App (as a **new version**) after editing
   `Code.gs`, otherwise changes won't take effect.
 - Employee lookup is by **name**, so the name selected in the form must match

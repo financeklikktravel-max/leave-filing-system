@@ -247,7 +247,6 @@ function setCheckbox(id, checked) {
 // listed under "Others, please specify" instead.
 const OTHERS_LABEL = {
   "Leave W/O Pay": "Leave Without Pay",
-  "Emergency Leave": "Emergency Leave",
 };
 
 async function downloadApprovedLeaveFormPdf(pdfData) {
@@ -263,6 +262,7 @@ async function downloadApprovedLeaveFormPdf(pdfData) {
 
   setCheckbox("pdfCheckVacation", pdfData.leaveType === "Leave With Pay");
   setCheckbox("pdfCheckSick", pdfData.leaveType === "Sick Leave");
+  setCheckbox("pdfCheckEmergency", pdfData.leaveType === "Emergency Leave");
   setCheckbox("pdfCheckPaternity", false);
   setCheckbox("pdfCheckMaternity", false);
   document.getElementById("pdfOthersSpecify").textContent = OTHERS_LABEL[pdfData.leaveType] || "";
