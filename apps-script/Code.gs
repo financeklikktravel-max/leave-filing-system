@@ -4,7 +4,8 @@
 //
 // Expects the FIRST sheet/tab of the spreadsheet to be the existing credits
 // table with columns (any casing/spacing): Employee's Name | Leave With Pay |
-// Leave W/O Pay | Sick Leave | Emergency Leave | Remaining Credits.
+// Leave W/O Pay | Sick Leave | Remaining Credits. Emergency Leave has no
+// column of its own -- it draws from and deducts the Sick Leave column.
 //
 // Expects a tab named exactly "Leave Requests" with columns: Timestamp |
 // Employee Name | Email | Leave Type | Start Date | End Date |
@@ -23,7 +24,9 @@ const LEAVE_TYPE_MATCH = {
   "Leave With Pay": "WITH PAY",
   "Leave W/O Pay": "W/O PAY",
   "Sick Leave": "SICK",
-  "Emergency Leave": "EMERGENCY",
+  // Emergency Leave has no balance column of its own -- it shares and
+  // deducts the Sick Leave column.
+  "Emergency Leave": "SICK",
 };
 
 // Leave types listed here are never checked against balance and never
@@ -336,11 +339,15 @@ function decideRequest(token, requestId, decision) {
   if (remainingCol !== -1) {
     const row = creditsData[employeeRowIndex].slice();
     row[creditCol] = updatedCredits;
-    const totalRemaining = Object.keys(LEAVE_TYPE_MATCH)
-      .filter((type) => UNLIMITED_LEAVE_TYPES.indexOf(type) === -1)
-      .map((type) => creditsHeader.findIndex((h) => h.indexOf(LEAVE_TYPE_MATCH[type]) !== -1))
-      .filter((col) => col !== -1)
-      .reduce((sum, col) => sum + (Number(row[col]) || 0), 0);
+    // Multiple leave types can share the same column (e.g. Emergency Leave
+    // shares Sick Leave's), so dedupe columns before summing.
+    const cappedCols = new Set(
+      Object.keys(LEAVE_TYPE_MATCH)
+        .filter((type) => UNLIMITED_LEAVE_TYPES.indexOf(type) === -1)
+        .map((type) => creditsHeader.findIndex((h) => h.indexOf(LEAVE_TYPE_MATCH[type]) !== -1))
+        .filter((col) => col !== -1)
+    );
+    const totalRemaining = Array.from(cappedCols).reduce((sum, col) => sum + (Number(row[col]) || 0), 0);
     creditsSheet.getRange(employeeRowIndex + 1, remainingCol + 1).setValue(totalRemaining);
   }
 
@@ -481,7 +488,6 @@ function resetTestData() {
   const withPayCol = headerRow.findIndex((h) => h.indexOf("WITH PAY") !== -1);
   const woPayCol = headerRow.findIndex((h) => h.indexOf("W/O PAY") !== -1);
   const sickCol = headerRow.findIndex((h) => h.indexOf("SICK") !== -1);
-  const emergencyCol = headerRow.findIndex((h) => h.indexOf("EMERGENCY") !== -1);
   const remainingCol = headerRow.findIndex((h) => h.indexOf("REMAINING") !== -1);
 
   for (let i = 1; i < creditsData.length; i++) {
@@ -491,9 +497,6 @@ function resetTestData() {
       creditsSheet.getRange(row, woPayCol + 1).setValue(5);
     }
     if (sickCol !== -1) creditsSheet.getRange(row, sickCol + 1).setValue(5);
-    if (emergencyCol !== -1 && UNLIMITED_LEAVE_TYPES.indexOf("Emergency Leave") === -1) {
-      creditsSheet.getRange(row, emergencyCol + 1).setValue(5);
-    }
     if (remainingCol !== -1) creditsSheet.getRange(row, remainingCol + 1).setValue("");
   }
 

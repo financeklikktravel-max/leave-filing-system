@@ -39,14 +39,13 @@ writing directly to your Google Sheet.
 This is wired up for the existing Klikk Travel leave credits sheet:
 https://docs.google.com/spreadsheets/d/13boJkfbEZi9qm_5a4r10IC6EeLNdH82eDQdGlg-MfnY
 
-1. **The first tab** of that spreadsheet has the credits table
+1. **The first tab** of that spreadsheet already has the credits table
    (`Employee's Name | Leave With Pay | Leave W/O Pay | Sick Leave |
-   Remaining Credits`). `Code.gs` reads/writes it by column header, so header
-   wording can vary in casing/spacing as long as each contains "NAME",
-   "WITH PAY", "W/O PAY", "SICK", and "REMAINING". **To support Emergency
-   Leave, add a new column** anywhere in this tab with a header containing
-   "EMERGENCY" (e.g. `Emergency Leave`), and fill in each employee's starting
-   balance (e.g. `5`).
+   Remaining Credits`) — no changes needed there. `Code.gs` reads/writes it
+   by column header, so header wording can vary in casing/spacing as long as
+   each contains "NAME", "WITH PAY", "W/O PAY", "SICK", and "REMAINING".
+   **Emergency Leave has no column of its own** — it draws from and deducts
+   the same **Sick Leave** column (see Notes below).
 
    Employees are matched **by name** (case-insensitive, trimmed) since there
    is no email column — the name typed in the form must match the sheet
@@ -113,12 +112,17 @@ https://docs.google.com/spreadsheets/d/13boJkfbEZi9qm_5a4r10IC6EeLNdH82eDQdGlg-M
   requests are also fully logged in the **Leave Requests** tab either way.
   This is controlled by `UNLIMITED_LEAVE_TYPES` near the top of `Code.gs` —
   add other leave type names there if you want them to behave the same way.
-- **Leave With Pay**, **Sick Leave**, and **Emergency Leave** are capped
-  (5 per year by default) and deducted normally, checked against balance at
-  submission and re-checked at approval.
-- "Remaining Credits" sums every capped leave type (currently Leave With
-  Pay + Sick Leave + Emergency Leave) — Leave W/O Pay (or any other
-  unlimited type) is excluded from that total.
+- **Leave With Pay** and **Sick Leave** are capped at 5 per year and deducted
+  normally, checked against balance at submission and re-checked at approval.
+- **Emergency Leave shares the Sick Leave column**: filing it checks and
+  deducts the same balance as Sick Leave (it's just logged under its own
+  name in the Leave Requests tab and on the PDF). This is set via
+  `LEAVE_TYPE_MATCH` near the top of `Code.gs` — point any future leave type
+  at an existing column the same way to have it share that column's balance
+  instead of getting its own.
+- "Remaining Credits" only sums **Leave With Pay + Sick Leave** — Leave W/O
+  Pay (or any other unlimited type) is excluded from that total, and shared
+  columns (like Emergency Leave's) are only counted once.
 - **Emergency Leave** has no dedicated checkbox on the printed Leave Form,
   so it's listed under "Others, please specify" instead — same as Leave W/O
   Pay. This mapping lives in `OTHERS_LABEL` near the top of `script.js` and
