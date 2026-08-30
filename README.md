@@ -5,8 +5,9 @@ each employee's leave credit balance (auto-rejected if insufficient), then
 held as **pending** until an approver reviews them on a separate login-gated
 page. Approving deducts the days used and notifies the employee by email.
 Both submitting and approving auto-download a filled-out copy of the
-official Leave Form as a PDF, digitally signed by whoever is acting at that
-step (employee on submission, approver on approval).
+official Leave Form as a PDF: employee-signed on submission, and with the
+approval sections filled in on approval (the Approver's Signature line is
+left blank — approvers don't sign on this page).
 
 ## How it works
 
@@ -15,11 +16,10 @@ step (employee on submission, approver on approval).
   with the employee's details and signature filled in (approval sections
   blank).
 - `approve.html` / `approve.css` / `approve.js` — the approver-only page:
-  login with a username/password, sign once (reused for the whole session),
-  then approve or reject pending requests. Approving downloads a PDF of the
-  same Leave Form with both the employee's and approver's signatures, the
-  Authorized/with-pay checkboxes, and the balance/availment figures filled
-  in.
+  login with a username/password, then approve or reject pending requests.
+  Approving downloads a PDF of the same Leave Form with the employee's
+  signature, the Authorized/with-pay checkboxes, and the balance/availment
+  figures filled in (Approver's Signature is left blank).
 - `apps-script/Code.gs` — a Google Apps Script backend (deployed as a Web App)
   that receives submissions, checks credits, authenticates approvers, and
   deducts credits / emails the employee once a request is decided. Also

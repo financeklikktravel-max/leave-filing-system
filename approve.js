@@ -48,80 +48,10 @@ async function callBackend(payload) {
   return response.json();
 }
 
-const approverSignatureCanvas = document.getElementById("approverSignatureCanvas");
-const approverSigCtx = approverSignatureCanvas.getContext("2d");
-const clearApproverSignatureBtn = document.getElementById("clearApproverSignatureBtn");
-let isDrawingApproverSig = false;
-let hasApproverSignature = false;
-
-function sizeApproverSignatureCanvas() {
-  const rect = approverSignatureCanvas.getBoundingClientRect();
-  const saved = sessionStorage.getItem("approverSignature");
-  approverSignatureCanvas.width = rect.width;
-  approverSignatureCanvas.height = rect.height;
-  approverSigCtx.fillStyle = "#ffffff";
-  approverSigCtx.fillRect(0, 0, approverSignatureCanvas.width, approverSignatureCanvas.height);
-  if (saved) {
-    const img = new Image();
-    img.onload = () => approverSigCtx.drawImage(img, 0, 0, approverSignatureCanvas.width, approverSignatureCanvas.height);
-    img.src = saved;
-    hasApproverSignature = true;
-  }
-}
-
-window.addEventListener("resize", sizeApproverSignatureCanvas);
-
-function getApproverSigPos(e) {
-  const rect = approverSignatureCanvas.getBoundingClientRect();
-  const point = e.touches ? e.touches[0] : e;
-  return { x: point.clientX - rect.left, y: point.clientY - rect.top };
-}
-
-function startApproverSig(e) {
-  isDrawingApproverSig = true;
-  hasApproverSignature = true;
-  const pos = getApproverSigPos(e);
-  approverSigCtx.beginPath();
-  approverSigCtx.moveTo(pos.x, pos.y);
-  e.preventDefault();
-}
-
-function drawApproverSig(e) {
-  if (!isDrawingApproverSig) return;
-  const pos = getApproverSigPos(e);
-  approverSigCtx.strokeStyle = "#111111";
-  approverSigCtx.lineWidth = 2;
-  approverSigCtx.lineCap = "round";
-  approverSigCtx.lineTo(pos.x, pos.y);
-  approverSigCtx.stroke();
-  e.preventDefault();
-}
-
-function stopApproverSig() {
-  if (!isDrawingApproverSig) return;
-  isDrawingApproverSig = false;
-  sessionStorage.setItem("approverSignature", approverSignatureCanvas.toDataURL("image/png"));
-}
-
-approverSignatureCanvas.addEventListener("mousedown", startApproverSig);
-approverSignatureCanvas.addEventListener("mousemove", drawApproverSig);
-window.addEventListener("mouseup", stopApproverSig);
-approverSignatureCanvas.addEventListener("touchstart", startApproverSig, { passive: false });
-approverSignatureCanvas.addEventListener("touchmove", drawApproverSig, { passive: false });
-approverSignatureCanvas.addEventListener("touchend", stopApproverSig);
-
-clearApproverSignatureBtn.addEventListener("click", () => {
-  approverSigCtx.fillStyle = "#ffffff";
-  approverSigCtx.fillRect(0, 0, approverSignatureCanvas.width, approverSignatureCanvas.height);
-  hasApproverSignature = false;
-  sessionStorage.removeItem("approverSignature");
-});
-
 function showDashboard(fullName) {
   loginCard.classList.add("hidden");
   dashboardCard.classList.remove("hidden");
   welcomeMessage.textContent = `Signed in as ${fullName}`;
-  sizeApproverSignatureCanvas();
   switchTab("pending");
 }
 
@@ -341,7 +271,7 @@ async function downloadApprovedLeaveFormPdf(pdfData) {
   setCheckbox("pdfWithoutPayBox", pdfData.leaveType === "Leave W/O Pay");
 
   document.getElementById("pdfSignatureImg").src = pdfData.employeeSignature || "";
-  document.getElementById("pdfApproverSignatureImg").src = sessionStorage.getItem("approverSignature") || "";
+  document.getElementById("pdfApproverSignatureImg").removeAttribute("src");
 
   document.getElementById("pdfApprovalDate").textContent = "Date  " + pdfData.decidedAt;
   const balanceLabel = pdfData.isUnlimited ? "days used" : "days";
@@ -365,11 +295,6 @@ async function decide(req, decision, item) {
   const session = getSession();
   if (!session) {
     showLogin();
-    return;
-  }
-
-  if (decision === "approve" && !hasApproverSignature) {
-    showMessage(dashboardResult, "Please sign in the signature box above before approving.", true);
     return;
   }
 
