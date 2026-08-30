@@ -123,6 +123,13 @@ function setCheckbox(id, checked) {
   if (el) el.textContent = checked ? "✓" : "";
 }
 
+// Leave types with no dedicated checkbox on the printed Leave Form are
+// listed under "Others, please specify" instead.
+const OTHERS_LABEL = {
+  "Leave W/O Pay": "Leave Without Pay",
+  "Emergency Leave": "Emergency Leave",
+};
+
 async function downloadLeaveFormPdf(payload, daysRequested) {
   document.getElementById("pdfName").textContent = payload.name;
   document.getElementById("pdfSubmitDate").textContent = formatDisplayDate(new Date().toISOString().slice(0, 10));
@@ -138,7 +145,7 @@ async function downloadLeaveFormPdf(payload, daysRequested) {
   setCheckbox("pdfCheckSick", payload.leaveType === "Sick Leave");
   setCheckbox("pdfCheckPaternity", false);
   setCheckbox("pdfCheckMaternity", false);
-  document.getElementById("pdfOthersSpecify").textContent = payload.leaveType === "Leave W/O Pay" ? "Leave Without Pay" : "";
+  document.getElementById("pdfOthersSpecify").textContent = OTHERS_LABEL[payload.leaveType] || "";
 
   setCheckbox("pdfWithPayBox", payload.leaveType !== "Leave W/O Pay");
   setCheckbox("pdfWithoutPayBox", payload.leaveType === "Leave W/O Pay");

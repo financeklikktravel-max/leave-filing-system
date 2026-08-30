@@ -39,11 +39,14 @@ writing directly to your Google Sheet.
 This is wired up for the existing Klikk Travel leave credits sheet:
 https://docs.google.com/spreadsheets/d/13boJkfbEZi9qm_5a4r10IC6EeLNdH82eDQdGlg-MfnY
 
-1. **The first tab** of that spreadsheet already has the credits table
+1. **The first tab** of that spreadsheet has the credits table
    (`Employee's Name | Leave With Pay | Leave W/O Pay | Sick Leave |
-   Remaining Credits`) — no changes needed there. `Code.gs` reads/writes it
-   by column header, so header wording can vary in casing/spacing as long as
-   each contains "NAME", "WITH PAY", "W/O PAY", "SICK", and "REMAINING".
+   Remaining Credits`). `Code.gs` reads/writes it by column header, so header
+   wording can vary in casing/spacing as long as each contains "NAME",
+   "WITH PAY", "W/O PAY", "SICK", and "REMAINING". **To support Emergency
+   Leave, add a new column** anywhere in this tab with a header containing
+   "EMERGENCY" (e.g. `Emergency Leave`), and fill in each employee's starting
+   balance (e.g. `5`).
 
    Employees are matched **by name** (case-insensitive, trimmed) since there
    is no email column — the name typed in the form must match the sheet
@@ -110,10 +113,17 @@ https://docs.google.com/spreadsheets/d/13boJkfbEZi9qm_5a4r10IC6EeLNdH82eDQdGlg-M
   requests are also fully logged in the **Leave Requests** tab either way.
   This is controlled by `UNLIMITED_LEAVE_TYPES` near the top of `Code.gs` —
   add other leave type names there if you want them to behave the same way.
-- **Leave With Pay** and **Sick Leave** are capped at 5 per year and deducted
-  normally, checked against balance at submission and re-checked at approval.
-- "Remaining Credits" only sums **Leave With Pay + Sick Leave** — Leave W/O
-  Pay (or any other unlimited type) is excluded from that total.
+- **Leave With Pay**, **Sick Leave**, and **Emergency Leave** are capped
+  (5 per year by default) and deducted normally, checked against balance at
+  submission and re-checked at approval.
+- "Remaining Credits" sums every capped leave type (currently Leave With
+  Pay + Sick Leave + Emergency Leave) — Leave W/O Pay (or any other
+  unlimited type) is excluded from that total.
+- **Emergency Leave** has no dedicated checkbox on the printed Leave Form,
+  so it's listed under "Others, please specify" instead — same as Leave W/O
+  Pay. This mapping lives in `OTHERS_LABEL` near the top of `script.js` and
+  `approve.js`; add an entry there for any future leave type that also lacks
+  a dedicated checkbox.
 - Re-deploy the Apps Script Web App (as a **new version**) after editing
   `Code.gs`, otherwise changes won't take effect.
 - Employee lookup is by **name**, so the name selected in the form must match

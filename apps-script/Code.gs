@@ -4,7 +4,7 @@
 //
 // Expects the FIRST sheet/tab of the spreadsheet to be the existing credits
 // table with columns (any casing/spacing): Employee's Name | Leave With Pay |
-// Leave W/O Pay | Sick Leave | Remaining Credits.
+// Leave W/O Pay | Sick Leave | Emergency Leave | Remaining Credits.
 //
 // Expects a tab named exactly "Leave Requests" with columns: Timestamp |
 // Employee Name | Email | Leave Type | Start Date | End Date |
@@ -23,6 +23,7 @@ const LEAVE_TYPE_MATCH = {
   "Leave With Pay": "WITH PAY",
   "Leave W/O Pay": "W/O PAY",
   "Sick Leave": "SICK",
+  "Emergency Leave": "EMERGENCY",
 };
 
 // Leave types listed here are never checked against balance and never
@@ -480,6 +481,7 @@ function resetTestData() {
   const withPayCol = headerRow.findIndex((h) => h.indexOf("WITH PAY") !== -1);
   const woPayCol = headerRow.findIndex((h) => h.indexOf("W/O PAY") !== -1);
   const sickCol = headerRow.findIndex((h) => h.indexOf("SICK") !== -1);
+  const emergencyCol = headerRow.findIndex((h) => h.indexOf("EMERGENCY") !== -1);
   const remainingCol = headerRow.findIndex((h) => h.indexOf("REMAINING") !== -1);
 
   for (let i = 1; i < creditsData.length; i++) {
@@ -489,6 +491,9 @@ function resetTestData() {
       creditsSheet.getRange(row, woPayCol + 1).setValue(5);
     }
     if (sickCol !== -1) creditsSheet.getRange(row, sickCol + 1).setValue(5);
+    if (emergencyCol !== -1 && UNLIMITED_LEAVE_TYPES.indexOf("Emergency Leave") === -1) {
+      creditsSheet.getRange(row, emergencyCol + 1).setValue(5);
+    }
     if (remainingCol !== -1) creditsSheet.getRange(row, remainingCol + 1).setValue("");
   }
 
